@@ -1,6 +1,7 @@
 "use client";
 import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
-import { FeatureBadge } from "@/components/features/FeatureBadge";
+import { FeatureBadge, useSeasonalAppearance } from "@/components/features/FeatureBadge";
+import { SeasonalDecoration } from "@/components/seasonal/SeasonalDecoration";
 import { LanguageSwitcher, T } from "@/components/i18n/LanguageProvider";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -47,6 +48,7 @@ function MenuItem({
 }
 
 export default function Navbar() {
+  const season = useSeasonalAppearance("main");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [active, setActive] = useState<NavigationKey | null>(null);
   const root = useRef<HTMLElement>(null);
@@ -187,6 +189,7 @@ export default function Navbar() {
             className="flex shrink-0 items-center gap-2.5"
             aria-label="JKTL Business home"
           >
+            <span className="relative inline-flex shrink-0">
             <Image
               src="/logo.png"
               alt=""
@@ -194,6 +197,8 @@ export default function Navbar() {
               height={38}
               className="object-contain"
             />
+            <SeasonalDecoration season={season} />
+            </span>
             <span className="hidden sm:block text-base font-extrabold text-[#060E2A]">
               <T>JKTL </T>
               <span className="text-[#80621c]">Business</span>
