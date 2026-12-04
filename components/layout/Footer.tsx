@@ -1,7 +1,8 @@
 import { T } from "@/components/i18n/LanguageProvider";
 import Link from "next/link";
 import Image from "next/image";
-import { siteConfig, industries, appSignupUrl } from "@/data/index";
+import { siteConfig, industries } from "@/data/index";
+import { ictServices } from "@/data/ict-services";
 import { navigation } from "@/data/navigation";
 import { FeatureBadge } from "@/components/features/FeatureBadge";
 import FooterQuickLinks from "./FooterQuickLinks";
@@ -85,15 +86,15 @@ export default function Footer() {
             <Link href="/" className={styles.brand}>
               <Image src="/logo.png" alt="" width={38} height={38} />
               <div>
-                <T>JKTL Business</T>
+                <T>JK Technology Limited</T>
                 <small>
-                  <T>BY JK TECHNOLOGY LIMITED</T>
+                  <T>ICT SERVICES & BUSINESS SOFTWARE</T>
                 </small>
               </div>
             </Link>
             <p className={styles.tagline}>{siteConfig.tagline}</p>
-            <a
-              href={appSignupUrl()}
+            <Link
+              href="/contact#quotation"
               className="btn-gold"
               style={{
                 fontSize: 11,
@@ -101,8 +102,8 @@ export default function Footer() {
                 display: "inline-flex",
               }}
             >
-              <T>Start for free</T>
-            </a>
+              <T>Request a Quotation</T>
+            </Link>
             {socials.length > 0 && (
               <div className={styles.socials}>
                 {socials.map(([key, url]) => (
@@ -127,15 +128,16 @@ export default function Footer() {
               {siteConfig.phone}
             </a>
             <a href={"mailto:" + siteConfig.email}>{siteConfig.email}</a>
-            <p>{siteConfig.location}</p>
+            <p>Service focus: Yenagoa & Port Harcourt</p>
             <small>
-              <T>We respond within 24 hours</T>
+              <T>Other locations served by arrangement.</T>
             </small>
           </div>
         </div>
         <nav className={styles.navigation} aria-label="Footer navigation">
           {[
-            ["Product", products],
+            ["ICT Services", ictServices.map(service => ({ title: service.name, href: `/services/${service.slug}` }))],
+            ["JKTL Business", products],
             ["Solutions", solutions],
             ["Resources", resources],
             ["Support", support],
@@ -149,7 +151,7 @@ export default function Footer() {
                   <li key={i.href}>
                     <Link href={i.href}>
                       <T>{i.title}</T>
-                      {label === "Product" && <FeatureBadge route={i.href} />}
+                      {label === "JKTL Business" && <FeatureBadge route={i.href} />}
                     </Link>
                   </li>
                 ))}

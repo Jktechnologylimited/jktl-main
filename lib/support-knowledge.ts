@@ -3,6 +3,7 @@ export type HelpGuide = {
   title: string;
   tags: string[];
   route: string;
+  site?: "main";
   summary: string;
   steps: string[];
   problems: string[];
@@ -999,18 +1000,45 @@ export const HELP_GUIDES: HelpGuide[] = [
       "Support can explain these business tools. Changes to private customer records, money, account ownership or irreversible deletion require the business owner or an authorized team member; the scoped Support website tool cannot make them.",
   },
 ];
+const ictGuide: HelpGuide = {
+  id: "ict-services",
+  title: "JKTL ICT Services and quotations",
+  tags: ["ict", "equipment", "printer", "licensing", "support", "quotation"],
+  route: "/services",
+  site: "main",
+  summary:
+    "JK Technology Limited supplies ICT equipment, printer supplies and maintenance, software licensing and deployment, IT support, practical cybersecurity and backup setup, and websites/business software. Initial commercial focus: Yenagoa and Port Harcourt; other locations by arrangement.",
+  steps: [
+    "Open Services on jktl.com.ng to review the scope, or choose Request a Quotation. ICT services are quotation-based; equipment availability, licence editions and installation scope are confirmed before purchase.",
+    "Include your name, organisation if applicable, email, phone, location and required service. Describe quantities, full equipment models or part codes, and your preferred timing.",
+    "For Microsoft 365, Windows, Adobe or other software, include users/devices, edition and renewal requirements. Do not send passwords or licence keys. Advanced security work requires assessment and appropriate specialist support.",
+    "Use info@jktl.com.ng, +234 703 658 0994 or the site's WhatsApp link to speak to a person. JKTL Business remains the separate platform for websites, invoices, appointments, customers and payment collection; its existing sign-in and plans remain available.",
+  ],
+  problems: [
+    "If a quotation request cannot be delivered, keep your requirements and use info@jktl.com.ng, phone or WhatsApp. Wait for the explicit sent message before assuming the team has received it.",
+  ],
+  escalate:
+    "Contact JKTL directly to confirm specifications, availability, delivery, licence terms and a quotation. An enquiry is not an order or payment.",
+};
+HELP_GUIDES.push(ictGuide);
 export function relevantGuides(question: string) {
+  if (
+    /\b(ict|equipment|laptops?|desktops?|printers?|toner|licen[cs](?:e|es|ing)|microsoft|adobe|cybersecurity|quotation|technical support)\b/i.test(
+      question,
+    )
+  )
+    return [ictGuide];
   if (
     /what (?:is|does|can).*jktl|jktl.*(?:overview|features)|what.*business.*do/i.test(
       question,
     )
   )
-    return ["daily-tools", "first-website", "ai-receptionist"].map((id) =>
-      HELP_GUIDES.find((g) => g.id === id)!,
+    return ["daily-tools", "first-website", "ai-receptionist"].map(
+      (id) => HELP_GUIDES.find((g) => g.id === id)!,
     );
   if (/industr(?:y|ies)/i.test(question))
-    return ["templates", "first-website"].map((id) =>
-      HELP_GUIDES.find((g) => g.id === id)!,
+    return ["templates", "first-website"].map(
+      (id) => HELP_GUIDES.find((g) => g.id === id)!,
     );
   const normalized = question
     .toLowerCase()
@@ -1071,6 +1099,8 @@ export function guideReply(question: string) {
         .slice(0, 4)
         .map((s, i) => `${i + 1}. ${s}`)
         .join("\n\n") +
-      "\n\nIf these steps do not solve it, request a human in Help & support. Never share passwords, OTPs or card details.",
+      (g.id === "ict-services"
+        ? "\n\n" + g.escalate
+        : "\n\nIf these steps do not solve it, request a human in Help & support. Never share passwords, OTPs or card details."),
   };
 }

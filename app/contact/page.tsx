@@ -1,9 +1,9 @@
 import ContactContent from "@/components/contact/ContactContent";
 import { pageMetadata } from "@/lib/seo/metadata";
 export const metadata = pageMetadata("/contact", {
-  title: "Contact JKTL",
+  title: "Request an ICT Quotation & Contact JKTL",
   description:
-    "Talk to JK Technology Limited about your business website, domains, business email or custom software. Contact our team in Lagos, Nigeria.",
+    "Request a quotation for ICT equipment, software licensing, installation or technical support. Contact JKTL for Yenagoa, Port Harcourt and other locations by arrangement.",
 });
 export default async function ContactPage({
   searchParams,
@@ -18,6 +18,7 @@ export default async function ContactPage({
   return (
     <ContactContent
       context={{
+        service: text("service", 80),
         product: text("product", 80),
         plan: text("plan", 30),
         billing: params.billing === "monthly" ? "monthly" : "yearly",

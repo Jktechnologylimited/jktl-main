@@ -17,6 +17,7 @@ import { siteConfig } from "@/data/index";
 type Msg = { from: "bot" | "user"; text: string };
 
 const QUICK_REPLIES = [
+  "Which ICT services does JKTL provide?",
   "What does JKTL Business do?",
   "How much does it cost?",
   "Is it free?",
@@ -63,7 +64,7 @@ function nudgeFor(pathname: string): string {
     return "Tell me what you need and I'll point you the right way — or bring in a human.";
   if (pathname.startsWith("/affiliate"))
     return "Want help with Affiliate applications, agreement-based rewards or your JKTL Business workspace?";
-  return "Hi — I'm President. Ask me anything about JKTL Business, pricing, or the partner programme.";
+  return "Hi — I'm President. Ask about JKTL ICT Services, quotations or the JKTL Business platform.";
 }
 
 /** The follow-up question the assistant opens with once the visitor engages from
@@ -99,7 +100,7 @@ export default function BizChat() {
       from: "bot",
       text: templateHelp
         ? TEMPLATE_CHAT_GREETING
-        : "Hi, I'm President — JKTL's guide assistant. Ask about free websites, templates, domains, email or payments. I use the JKTL help library; sign in to Business when you need a person or account-specific help.",
+        : "Hi, I'm President — JKTL's guide assistant. Ask about ICT equipment, software licensing, technical support, or JKTL Business websites and invoicing. For a quotation, use Request a Quotation or contact info@jktl.com.ng. Account-specific support is available after Business sign-in.",
     },
   ]);
   const endRef = useRef<HTMLDivElement>(null);
@@ -564,6 +565,7 @@ export default function BizChat() {
                 background: "var(--site-tint)",
               }}
             >
+              <Link href="/contact#quotation" className="underline">ICT quotations</Link>{" · "}
               <Link href="/resources/help-centre" className="underline">
                 Read full guides
               </Link>

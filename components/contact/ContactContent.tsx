@@ -1,126 +1,27 @@
 "use client";
 import { useState } from "react";
-import Image from "next/image";
-import { siteConfig, pexelsUrl, appSignupUrl } from "@/data/index";
-import PageHero from "@/components/shared/PageHero";
-import CTABanner from "@/components/shared/CTABanner";
-
-const WAYS = [
-  {
-    icon: "call",
-    title: "Call Us",
-    line1: siteConfig.phone,
-    line2: "We respond within 24 hours",
-  },
-  {
-    icon: "mail",
-    title: "Email Us",
-    line1: siteConfig.email,
-    line2: "We reply within 24 hours",
-  },
-  {
-    icon: "pin",
-    title: "Visit Us",
-    line1: siteConfig.location,
-    line2: "By appointment",
-  },
-  {
-    icon: "clock",
-    title: "Response Time",
-    line1: "Within 24 Hours",
-    line2: "WhatsApp is fastest",
-  },
-];
-
-const ICONS: Record<string, React.ReactNode> = {
-  call: (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-    >
-      <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
-    </svg>
-  ),
-  mail: (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-    >
-      <rect x="2" y="4" width="20" height="16" rx="2" />
-      <path d="M22 6l-10 7L2 6" />
-    </svg>
-  ),
-  pin: (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-    >
-      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
-      <circle cx="12" cy="10" r="3" />
-    </svg>
-  ),
-  clock: (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-    >
-      <circle cx="12" cy="12" r="10" />
-      <polyline points="12 6 12 12 16 14" />
-    </svg>
-  ),
-};
-
-const FAQS = [
-  {
-    q: "How much does JKTL Business cost?",
-    a: "Start free with a JKTL website and business tools. See Pricing for the five target website packages, monthly prices and annual savings. Domain registration, email, custom development and AI products are priced separately. Existing subscriptions are preserved.",
-  },
-  {
-    q: "Do I need this for the JKTL Business app itself?",
-    a: "No -- for account or product support inside the app, use the help option in your JKTL Business dashboard. This form is for general questions about the product, partnerships, or press.",
-  },
-  {
-    q: "Is my type of business supported?",
-    a: "JKTL Business fits most service and product businesses -- see our Industries page, or just ask us here.",
-  },
-  {
-    q: "How do I become an affiliate?",
-    a: "See our Affiliates page — it explains what you earn and how it works. You apply from there, and approval usually takes 24-48 hours. You earn ₦20,000 when a business you refer signs up, ₦40,000 more when they subscribe, and ₦3,500 every month they stay subscribed.",
-  },
-  {
-    q: "How quickly do you respond?",
-    a: "We reply within 24 hours -- WhatsApp is usually the fastest way to reach us.",
-  },
-];
+import Link from "next/link";
+import {
+  CheckCircle2,
+  LoaderCircle,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+} from "lucide-react";
+import { siteConfig } from "@/data/index";
+import { ictServices, getIctService } from "@/data/ict-services";
 
 const inputCls =
-  "w-full px-4 py-3 rounded-sm border border-cream-300 bg-white text-[0.85rem] text-navy-900 placeholder:text-black/30 outline-none focus:border-navy-600 transition-colors";
-
+  "mt-2 w-full rounded-lg border border-cream-300 bg-white px-4 py-3 text-sm text-navy-900 placeholder:text-[var(--site-muted)] focus:border-[#80621c] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#80621c]";
 export default function ContactContent({
   context,
 }: {
-  context: { product: string; plan: string; billing: string };
+  context: { product: string; plan: string; billing: string; service: string };
 }) {
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const [sent, setSent] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [sent, setSent] = useState(false),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
@@ -131,268 +32,314 @@ export default function ContactContent({
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...data,
-          ...context,
-          type: context.product || "general",
-        }),
+        body: JSON.stringify({ ...context, ...data, type: "ict-quotation" }),
       });
-      if (!response.ok)
+      const result = await response.json().catch(() => null);
+      if (!response.ok || result?.success !== true)
         throw new Error(
-          "We couldn't save your enquiry. Please try again or contact us directly.",
+          result?.error ||
+            "We could not deliver your enquiry. Please try again or contact us directly.",
         );
       setSent(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Please try again.");
+      setError(
+        e instanceof Error
+          ? e.message
+          : "Please try again or contact us directly.",
+      );
     } finally {
       setBusy(false);
     }
   }
-
+  const initialService =
+    getIctService(context.service)?.slug ||
+    (context.product ? "websites-business-software" : "");
   return (
-    <div className="bg-cream-50">
-      <PageHero
-        eyebrow="Contact Us"
-        heading="Questions About JKTL Business?"
-        subhead="Whether it's about a business plan, partnerships, or press -- we'd love to hear from you."
-        primaryLabel="Get in Touch"
-        primaryHref="#form"
-        secondaryLabel="WhatsApp Us"
-        secondaryHref={`https://wa.me/${siteConfig.whatsapp}`}
-        imageNode={
-          <Image
-            src={pexelsUrl(30677594, 900)}
-            alt="Contact JKTL Business"
-            width={900}
-            height={675}
-            className="w-full h-full object-cover"
-          />
-        }
-      />
-
-      {/* WAYS TO REACH US */}
-      <section className="bg-white px-4 sm:px-6 lg:px-8 py-14 border-y border-cream-300">
-        <div className="max-w-[1200px] mx-auto">
-          <h2 className="display-lg text-navy-900 text-center mb-10">
-            Ways To Reach Us
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {WAYS.map((w) => (
-              <div
-                key={w.title}
-                className="bg-cream-50 border border-cream-300 rounded p-6 text-center"
-              >
-                <div className="w-11 h-11 rounded-sm border border-cream-300 flex items-center justify-center mx-auto mb-4 text-navy-800">
-                  {ICONS[w.icon]}
-                </div>
-                <p className="font-bold text-[0.88rem] text-navy-900 mb-1.5">
-                  {w.title}
-                </p>
-                <p className="text-[0.82rem] text-navy-800 font-semibold mb-0.5">
-                  {w.line1}
-                </p>
-                <p className="text-[0.72rem] text-black/40">{w.line2}</p>
-              </div>
-            ))}
-          </div>
-        </div>
+    <div className="bg-cream-50 text-navy-900">
+      <section className="mx-auto max-w-[1200px] px-5 pb-12 pt-32 sm:px-8 sm:pb-16">
+        <p className="text-xs font-semibold uppercase tracking-widest text-[#80621c]">
+          Contact JK Technology Limited
+        </p>
+        <h1 className="mt-5 max-w-3xl text-4xl leading-tight tracking-tight sm:text-5xl">
+          Let’s discuss your technology requirements.
+        </h1>
+        <p className="mt-6 max-w-2xl text-base leading-8 text-black/65">
+          Share what you need to source, install or maintain. We’ll review your
+          requirements and confirm the scope, availability and quotation with
+          you.
+        </p>
       </section>
-
-      {/* FORM + LOCATION */}
       <section
         id="form"
-        className="bg-cream-50 px-4 sm:px-6 lg:px-8 py-16 sm:py-20"
+        className="scroll-mt-24 border-y border-cream-300 bg-white px-5 py-12 sm:px-8 sm:py-16"
       >
-        <div className="max-w-[1200px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10">
-          {/* Form */}
-          <div>
-            <h2 className="display-lg text-navy-900 mb-2">Send Us a Message</h2>
-            <p className="body-sm text-black/50 mb-7">
-              Fill out the form and we&apos;ll get back to you as soon as
-              possible.
+        <div className="mx-auto grid max-w-[1200px] gap-10 lg:grid-cols-[1.5fr_1fr]">
+          <div id="quotation" className="scroll-mt-28">
+            <h2 className="text-2xl font-semibold tracking-tight">
+              Request a Quotation
+            </h2>
+            <p className="mt-3 text-sm leading-7 text-black/60">
+              Fields marked * are required. Include quantities and equipment
+              models where relevant.
             </p>
             {sent ? (
-              <div className="bg-white border border-cream-300 rounded p-8 text-center">
-                <p className="font-bold text-navy-900 mb-1">
-                  Message received &#10003;
-                </p>
-                <p className="text-[0.82rem] text-black/50">
-                  Your enquiry has been saved for the JKTL team. No subscription
-                  or payment has been started.
+              <div
+                role="status"
+                className="mt-7 rounded-2xl border border-green-200 bg-green-50 p-7 text-green-950"
+              >
+                <CheckCircle2
+                  size={28}
+                  className="text-green-700"
+                  aria-hidden="true"
+                />
+                <h3 className="mt-4 text-xl font-semibold">
+                  Enquiry sent to JKTL
+                </h3>
+                <p className="mt-3 text-sm leading-7">
+                  Your enquiry has been accepted for delivery to our team. We’ll
+                  follow up using the contact details you provided.
                 </p>
               </div>
             ) : (
-              <form onSubmit={submit} className="flex flex-col gap-3">
+              <form
+                onSubmit={submit}
+                className="mt-7 grid gap-5 sm:grid-cols-2"
+              >
                 {context.product && (
-                  <p className="body-sm" role="status">
+                  <p className="rounded-lg bg-cream-50 p-4 text-sm sm:col-span-2">
                     Enquiry: {context.product}
                     {context.plan
                       ? ` · ${context.plan} · ${context.billing} billing`
                       : ""}
                   </p>
                 )}
+                <label className="text-sm font-medium">
+                  Name *
+                  <input
+                    className={inputCls}
+                    name="name"
+                    autoComplete="name"
+                    required
+                    maxLength={120}
+                    placeholder="Your full name"
+                  />
+                </label>
+                <label className="text-sm font-medium">
+                  Organisation{" "}
+                  <span className="font-normal text-black/55">(optional)</span>
+                  <input
+                    className={inputCls}
+                    name="businessName"
+                    autoComplete="organization"
+                    maxLength={200}
+                    placeholder="Company, school or organisation"
+                  />
+                </label>
+                <label className="text-sm font-medium">
+                  Email *
+                  <input
+                    className={inputCls}
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    maxLength={254}
+                    placeholder="you@example.com"
+                  />
+                </label>
+                <label className="text-sm font-medium">
+                  Phone number *
+                  <input
+                    className={inputCls}
+                    name="phone"
+                    type="tel"
+                    autoComplete="tel"
+                    required
+                    maxLength={40}
+                    placeholder="e.g. +234 800 000 0000"
+                  />
+                </label>
+                <label className="text-sm font-medium">
+                  Location *
+                  <input
+                    className={inputCls}
+                    name="location"
+                    autoComplete="address-level2"
+                    required
+                    maxLength={160}
+                    placeholder="City and state"
+                  />
+                </label>
+                <label className="text-sm font-medium">
+                  Required service *
+                  <select
+                    className={inputCls}
+                    name="service"
+                    required
+                    defaultValue={initialService}
+                  >
+                    <option value="" disabled>
+                      Select a service
+                    </option>
+                    {ictServices.map((service) => (
+                      <option key={service.slug} value={service.slug}>
+                        {service.name}
+                      </option>
+                    ))}
+                    <option value="general-enquiry">
+                      General enquiry / help choosing
+                    </option>
+                  </select>
+                </label>
+                <label className="text-sm font-medium sm:col-span-2">
+                  Requirements *
+                  <textarea
+                    className={inputCls}
+                    name="message"
+                    rows={5}
+                    required
+                    maxLength={5000}
+                    placeholder="What do you need? Include quantities, preferred models, the issue to resolve and your required timeframe."
+                  />
+                </label>
+                <div className="hidden" aria-hidden="true">
+                  <label>
+                    Website
+                    <input name="website" tabIndex={-1} autoComplete="off" />
+                  </label>
+                </div>
+                <p className="text-xs leading-6 text-black/60 sm:col-span-2">
+                  We use these details to respond to your enquiry. Please do not
+                  include passwords, licence keys or confidential documents.
+                  Read our{" "}
+                  <Link
+                    href="/privacy"
+                    className="underline underline-offset-4"
+                  >
+                    privacy policy
+                  </Link>
+                  .
+                </p>
                 {error && (
-                  <p role="alert" className="text-red-700 text-sm">
+                  <p
+                    role="alert"
+                    className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm leading-7 text-red-800 sm:col-span-2"
+                  >
                     {error}
                   </p>
                 )}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <input
-                    required
-                    type="text"
-                    aria-label="Full Name *"
-                    name="name"
-                    maxLength={250}
-                    placeholder="Full Name *"
-                    className={inputCls}
-                  />
-                  <input
-                    required
-                    type="email"
-                    aria-label="Email Address *"
-                    name="email"
-                    maxLength={250}
-                    placeholder="Email Address *"
-                    className={inputCls}
-                  />
-                </div>
-                <input
-                  type="tel"
-                  aria-label="Phone Number"
-                  name="phone"
-                  maxLength={250}
-                  placeholder="Phone Number"
-                  className={inputCls}
-                />
-                <input
-                  type="text"
-                  aria-label="Company / Business Name"
-                  name="businessName"
-                  maxLength={250}
-                  placeholder="Company / Business Name"
-                  className={inputCls}
-                />
-                <input
-                  type="text"
-                  aria-label="Subject"
-                  name="subject"
-                  maxLength={250}
-                  placeholder="Subject"
-                  className={inputCls}
-                />
-                <textarea
-                  required
-                  aria-label="How can we help you? *"
-                  name="message"
-                  maxLength={5000}
-                  placeholder="How can we help you? *"
-                  rows={5}
-                  className={inputCls}
-                  style={{ resize: "vertical" }}
-                />
                 <button
-                  disabled={busy}
                   type="submit"
-                  className="btn-primary py-3.5 text-sm uppercase tracking-wide flex items-center justify-center gap-2"
+                  disabled={busy}
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#C9A84C] px-7 py-4 text-sm font-semibold text-navy-900 disabled:opacity-60 sm:justify-self-start"
                 >
-                  {busy ? "Sending…" : "Send Message"}
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                  >
-                    <path d="M22 2L11 13" />
-                    <path d="M22 2l-7 20-4-9-9-4 20-7z" />
-                  </svg>
+                  {busy && (
+                    <LoaderCircle
+                      size={17}
+                      className="animate-spin"
+                      aria-hidden="true"
+                    />
+                  )}
+                  {busy ? "Sending enquiry…" : "Send quotation request"}
                 </button>
               </form>
             )}
           </div>
-
-          {/* Location */}
-          <div>
-            <h2 className="display-lg text-navy-900 mb-2">Our Location</h2>
-            <p className="body-sm text-black/50 mb-7">&nbsp;</p>
-            <div
-              className="rounded border border-cream-300 overflow-hidden bg-cream-100 flex items-center justify-center mb-4"
-              style={{ aspectRatio: "4/3" }}
-            >
-              <svg
-                width="32"
-                height="32"
-                viewBox="0 0 24 24"
-                fill="var(--navy-900)"
-              >
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
-                <circle cx="12" cy="10" r="3.5" fill="white" />
-              </svg>
-            </div>
-            <div className="bg-white border border-cream-300 rounded p-5 flex items-center justify-between gap-4 flex-wrap">
-              <div className="flex items-center gap-3">
-                <span className="text-navy-800 shrink-0">{ICONS.pin}</span>
-                <div>
-                  <p className="font-bold text-[0.85rem] text-navy-900">
-                    Our Office
-                  </p>
-                  <p className="text-[0.78rem] text-black/45">
-                    {siteConfig.location}
-                  </p>
-                </div>
-              </div>
+          <aside className="h-fit rounded-2xl border border-cream-300 bg-cream-50 p-6 sm:p-8">
+            <h2 className="text-xl font-semibold">Speak with our team</h2>
+            <p className="mt-3 text-sm leading-7 text-black/60">
+              Prefer to discuss it directly? Use any of these contact options.
+            </p>
+            <div className="mt-6 grid gap-5 text-sm">
               <a
-                href={`https://wa.me/${siteConfig.whatsapp}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-outline-navy px-4 py-2 text-[0.72rem] uppercase tracking-wide"
+                className="flex items-start gap-3 break-all underline underline-offset-4"
+                href={`mailto:${siteConfig.email}`}
               >
-                Get Directions
+                <Mail size={19} className="shrink-0" aria-hidden="true" />
+                {siteConfig.email}
+              </a>
+              <a
+                className="flex items-center gap-3 underline underline-offset-4"
+                href={`tel:${siteConfig.phone.replace(/\s/g, "")}`}
+              >
+                <Phone size={19} aria-hidden="true" />
+                {siteConfig.phone}
+              </a>
+              <a
+                className="flex items-center gap-3 underline underline-offset-4"
+                href={`https://wa.me/${siteConfig.whatsapp}`}
+              >
+                <MessageCircle size={19} aria-hidden="true" />
+                Message on WhatsApp
               </a>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="bg-white px-4 sm:px-6 lg:px-8 py-16 sm:py-20 border-y border-cream-300">
-        <div className="max-w-[1000px] mx-auto">
-          <h2 className="display-lg text-navy-900 text-center mb-10">
-            Frequently Asked Questions
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {FAQS.map((f, i) => (
-              <div
-                key={f.q}
-                className="bg-cream-50 border border-cream-300 rounded overflow-hidden self-start"
+            <div className="mt-8 border-t border-cream-300 pt-6">
+              <MapPin size={22} className="text-[#80621c]" aria-hidden="true" />
+              <h3 className="mt-3 font-semibold">Service focus</h3>
+              <p className="mt-3 text-sm leading-7 text-black/65">
+                Yenagoa and Port Harcourt. Other locations, visits and delivery
+                are served by arrangement.
+              </p>
+            </div>
+            <div className="mt-8 border-t border-cream-300 pt-6">
+              <h3 className="font-semibold">Already using JKTL Business?</h3>
+              <p className="mt-3 text-sm leading-7 text-black/65">
+                For account-specific help, sign in and use Help & Support in
+                your workspace.
+              </p>
+              <a
+                href="https://business.jktl.com.ng/login"
+                className="mt-4 inline-block text-sm font-semibold underline underline-offset-4"
               >
-                <button
-                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                  className="w-full flex items-center justify-between gap-3 px-5 py-4 bg-transparent border-none text-left cursor-pointer"
-                >
-                  <span className="font-semibold text-[0.85rem] text-navy-900">
-                    {f.q}
-                  </span>
-                  <span className="text-navy-900 text-lg shrink-0">
-                    {openFaq === i ? "\u2212" : "+"}
-                  </span>
-                </button>
-                {openFaq === i && (
-                  <p className="px-5 pb-4 text-[0.8rem] text-black/55 leading-relaxed">
-                    {f.a}
-                  </p>
-                )}
-              </div>
-            ))}
+                Business sign in
+              </a>
+              <Link
+                href="/resources/help-centre"
+                className="mt-3 block text-sm underline underline-offset-4"
+              >
+                Browse public help guides
+              </Link>
+            </div>
+          </aside>
+        </div>
+      </section>
+      <section className="mx-auto max-w-[1200px] px-5 py-14 sm:px-8">
+        <h2 className="text-2xl font-semibold">
+          A few useful details before you enquire
+        </h2>
+        <div className="mt-7 grid gap-7 md:grid-cols-3">
+          <div>
+            <h3 className="font-semibold">How are ICT services priced?</h3>
+            <p className="mt-3 text-sm leading-7 text-black/60">
+              We quote against your requirements. Specifications, quantities,
+              licensing terms, availability and installation affect the final
+              scope and price.
+            </p>
+          </div>
+          <div>
+            <h3 className="font-semibold">What should I include?</h3>
+            <p className="mt-3 text-sm leading-7 text-black/60">
+              For equipment and supplies, include the model, part code and
+              quantity. For support, explain the problem, affected devices,
+              location and preferred timing.
+            </p>
+          </div>
+          <div>
+            <h3 className="font-semibold">Where are the platform plans?</h3>
+            <p className="mt-3 text-sm leading-7 text-black/60">
+              JKTL Business has its own free and paid plans.{" "}
+              <Link href="/pricing" className="underline underline-offset-4">
+                Compare platform pricing
+              </Link>
+              , or{" "}
+              <Link href="/templates" className="underline underline-offset-4">
+                explore free website templates
+              </Link>
+              .
+            </p>
           </div>
         </div>
       </section>
-
-      <CTABanner
-        heading="Ready to Get Started?"
-        subhead="We set up your line, your assistant and your website."
-        primaryLabel="Get started"
-        primaryHref={appSignupUrl()}
-      />
     </div>
   );
 }

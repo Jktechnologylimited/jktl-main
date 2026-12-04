@@ -1,6 +1,9 @@
 "use client";
 import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
-import { FeatureBadge, useSeasonalAppearance } from "@/components/features/FeatureBadge";
+import {
+  FeatureBadge,
+  useSeasonalAppearance,
+} from "@/components/features/FeatureBadge";
 import { SeasonalDecoration } from "@/components/seasonal/SeasonalDecoration";
 import { LanguageSwitcher, T } from "@/components/i18n/LanguageProvider";
 import { useState, useEffect, useRef } from "react";
@@ -9,11 +12,12 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, X, ChevronDown, ArrowRight, LogIn } from "lucide-react";
 import { appLoginUrl, appSignupUrl } from "@/data/index";
+import type { NavigationItem } from "@/data/navigation";
 import {
-  navigation,
-  type NavigationKey,
-  type NavigationItem,
-} from "@/data/navigation";
+  corporateNavigation as navigation,
+  corporateLinks,
+  type CorporateMenuKey as NavigationKey,
+} from "@/data/corporate-navigation";
 import { useCustomNavItems } from "@/hooks/useCustomNavItems";
 
 const menuKeys = Object.keys(navigation) as NavigationKey[];
@@ -116,13 +120,11 @@ export default function Navbar() {
               <h2 className="text-xs uppercase tracking-widest text-[#72747d] border-b border-[#dcdde3] pb-4 mb-7">
                 <T>{group.title}</T>
               </h2>
-              <div
-                className={`grid gap-x-8 gap-y-8 ${!mobile && i === 1 && key !== "resources" ? "sm:grid-cols-2" : ""}`}
-              >
+              <div className="grid gap-x-8 gap-y-8">
                 {group.items.map((item) => (
                   <MenuItem key={item.title} item={item} close={close} />
                 ))}
-                {key === "resources" &&
+                {key === "business" &&
                   i === 0 &&
                   customNav.map((item) => (
                     <MenuItem
@@ -187,87 +189,99 @@ export default function Navbar() {
             href="/"
             onClick={close}
             className="flex shrink-0 items-center gap-2.5"
-            aria-label="JKTL Business home"
+            aria-label="JK Technology Limited home"
           >
             <span className="relative inline-flex shrink-0">
-            <Image
-              src="/logo.png"
-              alt=""
-              width={38}
-              height={38}
-              className="object-contain"
-            />
-            <SeasonalDecoration season={season} />
+              <Image
+                src="/logo.png"
+                alt=""
+                width={38}
+                height={38}
+                className="object-contain"
+              />
+              <SeasonalDecoration season={season} />
             </span>
-            <span className="hidden sm:block text-base font-extrabold text-[#060E2A]">
-              <T>JKTL </T>
-              <span className="text-[#80621c]">Business</span>
+            <span className="hidden sm:block text-[13px] font-extrabold leading-tight tracking-tight text-[#060E2A]">
+              JK TECHNOLOGY
+              <span className="block text-[10px] tracking-[.18em] text-[#80621c]">
+                LIMITED
+              </span>
             </span>
           </Link>
           <div className="hidden xl:flex items-center gap-1">
+            <Link
+              href="/"
+              onClick={close}
+              className="px-2 py-5 text-sm text-[#060E2A] hover:text-[#80621c]"
+            >
+              Home
+            </Link>
             {menuKeys.map((key) => (
-              <button
-                key={key}
-                ref={(node) => {
-                  triggers.current[key] = node;
-                }}
-                type="button"
-                aria-expanded={active === key}
-                aria-controls={`desktop-${key}`}
-                onClick={() => setActive(active === key ? null : key)}
-                onKeyDown={(event) => {
-                  if (event.key === "ArrowDown") {
-                    event.preventDefault();
-                    setActive(key);
-                    requestAnimationFrame(() =>
-                      root.current
-                        ?.querySelector<HTMLAnchorElement>(`#desktop-${key} a`)
-                        ?.focus(),
-                    );
-                  }
-                }}
-                className={`flex h-[68px] items-center gap-2 border-b-[3px] px-4 pt-[3px] text-sm text-[#060E2A] transition-colors hover:text-[#80621c] ${active === key ? "border-[#C9A84C] font-semibold" : "border-transparent"}`}
-              >
-                <T>{navigation[key].label}</T>
-                <ChevronDown
-                  size={15}
-                  className={`transition-transform ${active === key ? "rotate-180" : ""}`}
-                />
-              </button>
+              <div key={key} className="contents">
+                <button
+                  key={key}
+                  ref={(node) => {
+                    triggers.current[key] = node;
+                  }}
+                  type="button"
+                  aria-expanded={active === key}
+                  aria-controls={`desktop-${key}`}
+                  onClick={() => setActive(active === key ? null : key)}
+                  onKeyDown={(event) => {
+                    if (event.key === "ArrowDown") {
+                      event.preventDefault();
+                      setActive(key);
+                      requestAnimationFrame(() =>
+                        root.current
+                          ?.querySelector<HTMLAnchorElement>(
+                            `#desktop-${key} a`,
+                          )
+                          ?.focus(),
+                      );
+                    }
+                  }}
+                  className={`flex h-[68px] items-center gap-1.5 border-b-[3px] px-2 pt-[3px] text-sm text-[#060E2A] transition-colors hover:text-[#80621c] ${active === key ? "border-[#C9A84C] font-semibold" : "border-transparent"}`}
+                >
+                  <T>{navigation[key].label}</T>
+                  <ChevronDown
+                    size={15}
+                    className={`transition-transform ${active === key ? "rotate-180" : ""}`}
+                  />
+                </button>
+                {key === "services" &&
+                  corporateLinks.slice(1).map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={close}
+                      className="px-2 py-5 text-sm text-[#060E2A] hover:text-[#80621c]"
+                    >
+                      {link.title}
+                    </Link>
+                  ))}
+              </div>
             ))}
-            <Link
-              href="/domains"
-              onClick={close}
-              className="px-4 py-5 text-sm text-[#060E2A] hover:text-[#80621c]"
-            >
-              <T>Domains</T>
-              <FeatureBadge slug="domains" />
-            </Link>
-            <Link
-              href="/pricing"
-              onClick={close}
-              className="px-4 py-5 text-sm text-[#060E2A] hover:text-[#80621c]"
-            >
-              <T>Pricing</T>
-              <FeatureBadge route="/pricing" />
-            </Link>
           </div>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
             <ThemeSwitcher />
-            <LanguageSwitcher />
+            <div className="hidden 2xl:block">
+              <LanguageSwitcher />
+            </div>
             <a
               href={appLoginUrl()}
-              className="hidden sm:inline-flex items-center gap-2 text-sm text-[#060E2A] underline underline-offset-4"
+              className="hidden 2xl:inline-flex items-center gap-2 text-sm text-[#060E2A] underline underline-offset-4"
             >
               <LogIn size={16} aria-hidden="true" />
               <T>Log in</T>
             </a>
-            <a
-              href={appSignupUrl()}
+            <Link
+              href="/contact#quotation"
+              onClick={close}
               className="rounded-full bg-[#C9A84C] px-4 py-3 text-xs font-semibold text-[#060E2A] hover:bg-[#D4B96A] sm:px-6 sm:text-sm"
             >
-              <T>Start for free</T>
-            </a>
+              <span className="sm:hidden">Get a quote</span>
+              <span className="hidden sm:inline">Request a Quotation</span>
+            </Link>
             <button
               ref={mobileToggle}
               type="button"
@@ -304,6 +318,18 @@ export default function Navbar() {
           id="mobile-navigation"
           className="fixed inset-x-0 bottom-0 top-[68px] overflow-y-auto bg-white pb-8 xl:hidden"
         >
+          <div className="flex flex-wrap gap-1 border-b border-[#e7e7eb] p-3">
+            {corporateLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={close}
+                className="rounded-lg px-3 py-3 text-sm text-[#060E2A]"
+              >
+                {link.title}
+              </Link>
+            ))}
+          </div>
           {menuKeys.map((key) => (
             <section key={key} className="border-b border-[#e7e7eb]">
               <button
@@ -322,6 +348,9 @@ export default function Navbar() {
               {active === key && renderMenu(key, true)}
             </section>
           ))}
+          <div className="px-6 py-4">
+            <LanguageSwitcher />
+          </div>
           <Link
             href="/domains"
             onClick={close}

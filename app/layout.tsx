@@ -16,13 +16,13 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL("https://jktl.com.ng"),
   title: {
-    default: "JKTL Business | Free Websites, Invoicing & Online Payments",
-    template: "%s | JKTL Business",
+    default: "JK Technology Limited | ICT Services & Business Software",
+    template: "%s | JKTL",
   },
   description:
-    "Start free with a business website and professional invoicing. Accept online payments and manage customers, appointments and stock with JKTL Business in Nigeria.",
+    "ICT equipment, software licensing and technical support from JK Technology Limited. Serving Yenagoa and Port Harcourt, with other locations by arrangement.",
   keywords:
-    "free website builder Nigeria, free business website, online invoice generator, business invoicing software, online payments for businesses, business management software Nigeria",
+    "ICT equipment Nigeria, IT support Yenagoa, software licensing Port Harcourt, printer maintenance, free website builder Nigeria, business invoicing software",
   authors: [{ name: "JK Technology Limited", url: "https://jktl.com.ng" }],
   icons: {
     icon: [
@@ -34,10 +34,10 @@ export const metadata: Metadata = {
     shortcut: "/favicon-32.png",
   },
   openGraph: {
-    title: "JKTL Business | Free Websites, Invoicing & Online Payments",
+    title: "JK Technology Limited | ICT Services & Business Software",
     description:
-      "Start free. Run your business. Get paid. Websites, professional invoicing, online payment links and business tools for growing African businesses.",
-    siteName: "JKTL Business",
+      "Equipment supply, software licensing, installation, maintenance and JKTL Business tools for organisations and individuals.",
+    siteName: "JK Technology Limited",
     locale: "en_NG",
     type: "website",
     images: [
@@ -70,18 +70,19 @@ export default function RootLayout({
               {
                 "@context": "https://schema.org",
                 "@type": "Organization",
-                name: "JKTL Business",
+                name: "JK Technology Limited",
+                alternateName: "JKTL",
                 url: "https://jktl.com.ng",
                 logo: "https://jktl.com.ng/logo.png",
                 description:
-                  "JKTL Business helps African businesses create free websites, send professional invoices, accept online payments and manage their operations.",
+                  "A Nigerian technology company providing ICT equipment, software licensing, technical support and business software.",
                 foundingDate: "2025",
                 sameAs: [],
               },
               {
                 "@context": "https://schema.org",
                 "@type": "WebSite",
-                name: "JKTL Business",
+                name: "JK Technology Limited",
                 url: "https://jktl.com.ng",
               },
             ]),

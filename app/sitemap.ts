@@ -15,6 +15,7 @@ import {
 } from "@/lib/seo/sitemap";
 import { SITE_ORIGIN, canonicalPath } from "@/lib/seo/routing.mjs";
 import { indexableTemplates } from "@/lib/seo/template-page";
+import { ictServices } from "@/data/ict-services";
 export const revalidate = 300;
 const routes = [
   "/",
@@ -27,6 +28,8 @@ const routes = [
   "/how-it-works",
   "/pricing",
   "/contact",
+  "/services",
+  ...ictServices.map(service => `/services/${service.slug}`),
   "/affiliates",
   "/partners",
   "/games",
