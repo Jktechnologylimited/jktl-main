@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { HELP_GUIDES } from "@/lib/support-knowledge";
 export function HelpLibrary() {
   const [q, setQ] = useState("");
@@ -58,16 +57,10 @@ export function HelpLibrary() {
             <p>{g.escalate}</p>
           </div>
           <Link
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#80621c] underline"
-            href={
-              (g.site === "main" ? "" : "https://business.jktl.com.ng") +
-              g.route
-            }
+            className="text-sm font-semibold text-[#80621c] underline"
+            href={"https://business.jktl.com.ng" + g.route}
           >
-            {g.site === "main"
-              ? "Explore ICT Services"
-              : "Open this area of Business"}
-            <ArrowUpRight size={16} aria-hidden="true" />
+            Open this area of Business →
           </Link>
         </details>
       ))}

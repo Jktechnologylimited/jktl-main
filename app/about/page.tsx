@@ -1,132 +1,180 @@
-import Image from "next/image";
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { QuotationCTA } from "@/components/corporate/QuotationCTA";
-import { corporateIndustries } from "@/data/ict-services";
+import { PeopleStory } from "@/components/shared/PeopleStory";
+import type { Metadata } from "next";
+import Image from "next/image";
+import PageHero from "@/components/shared/PageHero";
+import CTABanner from "@/components/shared/CTABanner";
+import { siteConfig, appSignupUrl, pexelsUrl } from "@/data/index";
 
-export const metadata = pageMetadata("/about", {
-  title: "About JK Technology Limited",
+export const metadata: Metadata = pageMetadata("/about", {
+  title: "About Us",
   description:
-    "Founded in 2025, JK Technology Limited is a Nigerian technology company providing ICT equipment, software licensing, technical support and JKTL Business.",
+    "JKTL Business is built by JK Technology Limited -- a Lagos-based team building business software for Nigerian SMEs.",
+  alternates: { canonical: "https://jktl.com.ng/about" },
 });
+
+const VALUES = [
+  { title: "Mission", desc: siteConfig.mission },
+  { title: "Vision", desc: siteConfig.vision },
+  { title: "Values", list: siteConfig.values },
+];
+
+const WHY = [
+  {
+    title: "Built for Nigeria",
+    desc: "Naira pricing, Paystack built in, and a design that works on the phones and networks people actually use.",
+  },
+  {
+    title: "No Cut of Your Revenue",
+    desc: "We charge a flat fee and never take a percentage of your sales or bookings. Card payments go straight to your own bank account.",
+  },
+  {
+    title: "Mobile-First",
+    desc: "Most business owners run their business from a phone, not a laptop. Everything is designed for that first.",
+  },
+  {
+    title: "One Flat Price",
+    desc: "₦650,000 to set up and ₦59,000 a month after that. No commission on your sales, no per-seat charges, no surprise fees.",
+  },
+];
+
 export default function AboutPage() {
   return (
-    <div className="bg-cream-50 text-navy-900">
-      <section className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 pb-16 pt-32 sm:px-8 lg:grid-cols-2">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#80621c]">
-            About JK Technology Limited
-          </p>
-          <h1 className="mt-5 text-4xl leading-tight tracking-tight sm:text-5xl">
-            Technology that supports the work you do.
-          </h1>
-          <p className="mt-6 text-base leading-8 text-black/65">
-            JK Technology Limited is a Nigerian technology company founded in
-            2025. We help organisations and individuals source ICT equipment,
-            deploy software and keep their systems working.
-          </p>
-          <p className="mt-4 text-sm leading-7 text-black/60">
-            Our initial commercial focus is Yenagoa and Port Harcourt. Equipment
-            supply, delivery, on-site work and support for other locations are
-            agreed around the requirements of each engagement.
-          </p>
-        </div>
-        <Image
-          src="/brand/entrepreneur-studio.png"
-          alt="An African entrepreneur using a laptop in a shared workspace"
-          width={1672}
-          height={941}
-          sizes="(max-width: 1023px) 100vw, 560px"
-          className="aspect-[4/3] w-full rounded-3xl object-cover"
-        />
-      </section>
-      <section className="border-y border-cream-300 bg-white px-5 py-16 sm:px-8">
-        <div className="mx-auto max-w-[1200px]">
-          <h2 className="text-3xl tracking-tight sm:text-4xl">
-            Two ways to work with JKTL.
+    <div className="bg-cream-50">
+      <PageHero
+        eyebrow="About Us"
+        heading="We Build The Back Office So You Can Run The Business"
+        subhead={`JKTL Business is built by ${siteConfig.name}, a Lagos-based software company founded in ${siteConfig.founded}.`}
+        primaryLabel="Get started"
+        primaryHref={appSignupUrl()}
+        secondaryLabel="Contact Us"
+        secondaryHref="/contact"
+        imageNode={
+          <Image
+            src={pexelsUrl(30689114, 900)}
+            alt="JKTL team"
+            width={900}
+            height={675}
+            className="w-full h-full object-cover"
+          />
+        }
+      />
+
+      {/* OUR STORY */}
+      <section className="bg-white px-4 sm:px-6 lg:px-8 py-16 sm:py-20 border-y border-cream-300">
+        <div className="max-w-[1200px] mx-auto">
+          <h2 className="display-lg text-navy-900 text-center mb-10">
+            Our Story
           </h2>
-          <div className="mt-9 grid gap-6 md:grid-cols-2">
-            <article className="rounded-2xl border border-cream-300 bg-cream-50 p-7 sm:p-9">
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#80621c]">
-                Equipment & technical services
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+            <div
+              className="rounded overflow-hidden border border-cream-300"
+              style={{ aspectRatio: "4/3" }}
+            >
+              <Image
+                src={pexelsUrl(37992489, 800)}
+                alt="Nigerian business owner at work"
+                width={800}
+                height={600}
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div>
+              <p className="font-bold text-[1.05rem] text-navy-900 mb-4">
+                Every Nigerian business deserves proper tools, not just a
+                notebook and a WhatsApp group.
               </p>
-              <h3 className="mt-4 text-2xl font-semibold">JKTL ICT Services</h3>
-              <p className="mt-5 text-sm leading-8 text-black/65">
-                Equipment supply, printer consumables and maintenance, software
-                licensing, installation, IT support and practical data
-                protection. We discuss the need, confirm the scope and prepare a
-                quotation before work begins.
-              </p>
-              <Link
-                href="/services"
-                className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#80621c]"
-              >
-                Explore ICT Services{" "}
-                <ArrowUpRight size={16} aria-hidden="true" />
-              </Link>
-            </article>
-            <article className="rounded-2xl bg-[#060e2a] p-7 text-white sm:p-9">
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#e2cf96]">
-                Our business software platform
-              </p>
-              <h3 className="mt-4 text-2xl font-semibold">JKTL Business</h3>
-              <p className="mt-5 text-sm leading-8 text-white/80">
-                Websites, professional invoicing, appointments, customer
-                management and online payment collection. Start with the free
-                tools you need, explore published plans or discuss a custom
-                website or software project.
-              </p>
-              <a
-                href="https://business.jktl.com.ng"
-                className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#e2cf96]"
-              >
-                Open JKTL Business <ArrowUpRight size={16} aria-hidden="true" />
-              </a>
-            </article>
+              <div className="flex flex-col gap-3 mb-6">
+                <p className="body-sm text-black/55 leading-relaxed">
+                  {siteConfig.name} was founded in {siteConfig.founded} building
+                  digital tools for Nigerian businesses.
+                </p>
+                <p className="body-sm text-black/55 leading-relaxed">
+                  That work led directly to JKTL Business -- a single
+                  mobile-first app that gives any small or medium business the
+                  customer management, booking, invoicing and inventory tools
+                  that used to be out of reach, alongside free business websites,
+                  domains and professional business email.
+                </p>
+                <p className="body-sm text-black/55 leading-relaxed">
+                  {siteConfig.promise}
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
-      <section className="mx-auto grid max-w-[1200px] gap-10 px-5 py-16 sm:px-8 md:grid-cols-2">
-        <div>
-          <h2 className="text-3xl tracking-tight">
-            Built around real requirements.
-          </h2>
-          <p className="mt-5 text-sm leading-8 text-black/65">
-            We work from the equipment, users and outcomes you describe.
-            Specifications, availability, licence terms, delivery, installation
-            and ongoing responsibilities are confirmed in the agreed scope.
-          </p>
-          <p className="mt-4 text-sm leading-8 text-black/65">
-            For advanced security or specialist engagements, we first assess the
-            requirements and appropriate delivery support. We agree the work,
-            responsibilities and handover with you before proceeding.
-          </p>
-        </div>
-        <div>
-          <h2 className="text-3xl tracking-tight">Who we serve</h2>
-          <ul className="mt-5 grid gap-3 text-sm leading-7">
-            {corporateIndustries.map((industry) => (
-              <li key={industry.id}>
-                <Link
-                  href={`/industries#${industry.id}`}
-                  className="underline underline-offset-4"
-                >
-                  {industry.name}
-                </Link>
-              </li>
+      <PeopleStory variant="team" />
+
+      {/* MISSION / VISION / VALUES */}
+      <section className="bg-cream-50 px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+        <div className="max-w-[1200px] mx-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {VALUES.map((v) => (
+              <div
+                key={v.title}
+                className="bg-white border border-cream-300 rounded p-7 text-center"
+              >
+                <div className="w-11 h-11 rounded-full border border-cream-300 flex items-center justify-center mx-auto mb-4">
+                  <span className="w-2.5 h-2.5 rounded-full bg-gold-400" />
+                </div>
+                <p className="font-bold text-[1rem] text-navy-900 mb-3">
+                  {v.title}
+                </p>
+                {v.desc && (
+                  <p className="body-sm text-black/55 leading-relaxed">
+                    {v.desc}
+                  </p>
+                )}
+                {v.list && (
+                  <ul className="text-left flex flex-col gap-1.5 mt-2">
+                    {v.list.map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-start gap-2 text-[0.82rem] text-black/55"
+                      >
+                        <span className="text-gold-400 shrink-0">&#8226;</span>
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             ))}
-          </ul>
-          <Link
-            href="/case-studies"
-            className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#80621c]"
-          >
-            Explore our published customer work{" "}
-            <ArrowUpRight size={16} aria-hidden="true" />
-          </Link>
+          </div>
         </div>
       </section>
-      <QuotationCTA />
+
+      {/* WHY CHOOSE US */}
+      <section className="bg-white px-4 sm:px-6 lg:px-8 py-16 sm:py-20 border-y border-cream-300">
+        <div className="max-w-[1200px] mx-auto">
+          <h2 className="display-lg text-navy-900 text-center mb-10">
+            Why JKTL Business
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {WHY.map((w) => (
+              <div key={w.title} className="text-center">
+                <div className="w-11 h-11 rounded-sm bg-navy-900 flex items-center justify-center mx-auto mb-4">
+                  <span className="w-2 h-2 rounded-full bg-gold-400" />
+                </div>
+                <p className="font-bold text-[0.92rem] text-navy-900 mb-2">
+                  {w.title}
+                </p>
+                <p className="text-[0.8rem] text-black/50 leading-relaxed">
+                  {w.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <CTABanner
+        heading="Ready to Try It?"
+        subhead="We set up your line, your assistant and your website."
+        primaryLabel="Get started"
+        primaryHref={appSignupUrl()}
+      />
     </div>
   );
 }

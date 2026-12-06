@@ -114,7 +114,6 @@ test("handoff uses existing enquiry storage and a fixed recipient, escapes email
     },
     "@/lib/mail-layout": load("../lib/mail-layout.ts"),
     "@/lib/template-support-request": validation,
-    "@/lib/quotation-request": load("../lib/quotation-request.ts", { "@/data/ict-services": load("../data/ict-services.ts") }),
   });
   const { NextRequest } = require("next/server");
   const post = (data, origin = "https://jktl.com.ng") =>

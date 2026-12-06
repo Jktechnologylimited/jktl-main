@@ -6,8 +6,7 @@ import PageHero from "@/components/shared/PageHero";
 import CTABanner from "@/components/shared/CTABanner";
 import Icon from "@/components/shared/Icon";
 import { Reveal } from "@/components/shared/Reveal";
-import { industries, appSignupUrl } from "@/data/index";
-import { corporateIndustries, quotationUrl } from "@/data/ict-services";
+import { industries, pexelsUrl, appSignupUrl } from "@/data/index";
 import { getWebsiteTemplate } from "@/lib/website-templates";
 
 const industryTemplates: Record<string, string[]> = {
@@ -15,18 +14,15 @@ const industryTemplates: Record<string, string[]> = {
   "fitness-wellness": ["fitness", "spa-solace"],
   "med-spas-aesthetics": ["nacre-aesthetics", "lumivie-skin"],
   "food-hospitality": ["restaurant", "kora-coffee"],
-  "retail-trade": ["retail"],
-  events: ["events"],
-  "content-media": ["photography"],
-  nightlife: ["music-label"],
-  travel: ["travel", "hotel"],
-  fashion: ["fashion", "dressmaker-atelier"],
+  "retail-trade": ["retail"], events: ["events"],
+  "content-media": ["photography"], nightlife: ["music-label"],
+  travel: ["travel", "hotel"], fashion: ["fashion", "dressmaker-atelier"],
 };
 
 export const metadata: Metadata = pageMetadata("/industries", {
   title: "Industries We Serve",
   description:
-    "ICT equipment, software licensing and support for companies, government, schools, healthcare, SMEs and individuals, alongside JKTL Business industry tools.",
+    "JKTL Business fits beauty, fitness, food, retail, events, media, nightlife, travel and fashion businesses across Nigeria.",
   alternates: { canonical: "https://jktl.com.ng/industries" },
 });
 
@@ -35,66 +31,22 @@ export default function IndustriesPage() {
     <div className="bg-cream-50">
       <PageHero
         eyebrow="Industries We Serve"
-        heading="Technology for your workplace. Tools for your business."
-        subhead="Equipment, software and technical support around your requirements, with an initial focus on Yenagoa and Port Harcourt. Other locations by arrangement."
-        primaryLabel="Request a Quotation"
-        primaryHref={quotationUrl()}
-        secondaryLabel="Explore ICT Services"
-        secondaryHref="/services"
+        heading="Built For Every Kind Of Nigerian Business"
+        subhead="Whether you take bookings or make sales, JKTL Business adapts to how your business actually works -- not the other way around."
+        primaryLabel="Get started free"
+        primaryHref={appSignupUrl()}
+        secondaryLabel="See Pricing"
+        secondaryHref="/pricing"
         imageNode={
           <Image
-            src="/brand/entrepreneur-studio.png"
-            alt="An African entrepreneur working with a laptop"
-            width={1672}
-            height={941}
+            src={pexelsUrl(30689114, 900)}
+            alt="Team running a Nigerian business"
+            width={900}
+            height={675}
             className="w-full h-full object-cover"
           />
         }
       />
-
-      <section className="px-5 py-14 sm:px-8">
-        <div className="mx-auto max-w-[1200px]">
-          <h2 className="text-3xl tracking-tight text-navy-900">
-            Who we serve
-          </h2>
-          <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {corporateIndustries.map((industry) => (
-              <article
-                key={industry.id}
-                id={industry.id}
-                className="scroll-mt-24 rounded-2xl border border-cream-300 bg-white p-7"
-              >
-                <h3 className="text-lg font-semibold text-navy-900">
-                  {industry.name}
-                </h3>
-                <p className="mt-4 text-sm leading-7 text-black/65">
-                  {industry.detail}
-                </p>
-                <Link
-                  href={quotationUrl()}
-                  className="mt-5 inline-block text-sm font-semibold text-[#80621c] underline underline-offset-4"
-                >
-                  Discuss your requirements
-                </Link>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-[1200px] px-5 py-12 sm:px-8">
-        <p className="text-xs font-semibold uppercase tracking-widest text-[#80621c]">
-          JKTL Business
-        </p>
-        <h2 className="mt-4 text-3xl tracking-tight text-navy-900">
-          Find tools and templates for your industry.
-        </h2>
-        <p className="mt-5 max-w-2xl text-sm leading-8 text-black/65">
-          The JKTL Business platform supports service and product businesses
-          with websites, invoices, appointments and customer management. Explore
-          the existing industry tools and designs below.
-        </p>
-      </section>
 
       <section className="bg-white px-4 sm:px-6 lg:px-8 py-14 sm:py-20 border-y border-cream-300">
         <div className="max-w-[1200px] mx-auto flex flex-col gap-16">
@@ -142,25 +94,7 @@ export default function IndustriesPage() {
                     </span>
                   ))}
                 </div>
-                <nav
-                  aria-label={`${ind.title} templates`}
-                  className="mt-5 flex flex-wrap gap-5 text-sm underline"
-                >
-                  {(industryTemplates[ind.slug] || []).map((id) => {
-                    const template = getWebsiteTemplate(id);
-                    return template ? (
-                      <Link
-                        prefetch={false}
-                        key={id}
-                        href={`/templates/${id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {template.name} template
-                      </Link>
-                    ) : null;
-                  })}
-                </nav>
+                <nav aria-label={`${ind.title} templates`} className="mt-5 flex flex-wrap gap-5 text-sm underline">{(industryTemplates[ind.slug] || []).map(id => { const template = getWebsiteTemplate(id); return template ? <Link prefetch={false} key={id} href={`/templates/${id}`} target="_blank" rel="noopener noreferrer">{template.name} template</Link> : null; })}</nav>
               </Reveal>
             </div>
           ))}
