@@ -7,7 +7,43 @@ import { templateSupportRequest } from "@/lib/template-support-request";
 export const dynamic = "force-dynamic";
 
 // POST /api/contact — contact page enquiry.
+const templateOrigins = [
+  "https://jktl.com.ng",
+  "https://www.jktl.com.ng",
+  "https://business.jktl.com.ng",
+];
+function allowedTemplateOrigin(req: NextRequest) {
+  const origin = req.headers.get("origin");
+  return origin &&
+    [new URL(req.url).origin, ...templateOrigins].includes(origin)
+    ? origin
+    : null;
+}
+export async function OPTIONS(req: NextRequest) {
+  const origin = allowedTemplateOrigin(req);
+  if (!origin) return new NextResponse(null, { status: 403 });
+  return new NextResponse(null, {
+    status: 204,
+    headers: {
+      "Access-Control-Allow-Origin": origin,
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Max-Age": "600",
+      Vary: "Origin",
+    },
+  });
+}
 export async function POST(req: NextRequest) {
+  const response = await contactPost(req);
+  const origin = allowedTemplateOrigin(req);
+  if (origin) {
+    response.headers.set("Access-Control-Allow-Origin", origin);
+    response.headers.set("Vary", "Origin");
+  }
+  response.headers.set("Cache-Control", "no-store");
+  return response;
+}
+async function contactPost(req: NextRequest) {
   try {
     if (Number(req.headers.get("content-length") || 0) > 32_000)
       return NextResponse.json({ error: "Request too large" }, { status: 413 });
@@ -17,14 +53,7 @@ export async function POST(req: NextRequest) {
     const b = JSON.parse(raw);
     if (b?.type === "template-support") {
       const origin = req.headers.get("origin");
-      if (
-        origin &&
-        ![
-          new URL(req.url).origin,
-          "https://jktl.com.ng",
-          "https://www.jktl.com.ng",
-        ].includes(origin)
-      )
+      if (origin && !allowedTemplateOrigin(req))
         return NextResponse.json(
           { error: "Request not allowed" },
           { status: 403 },

@@ -6,7 +6,11 @@ import { ReferralConsent } from "@/components/shared/ReferralConsent";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import BizChat from "@/components/shared/BizChat";
+import dynamic from "next/dynamic";
 import gameStyles from "@/components/games/GameLanding.module.css";
+const TemplateHelpChat = dynamic(
+  () => import("@/components/template-help/TemplateHelpChat"),
+);
 export default function MarketingShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const game = /^\/games(?:\/|$)/.test(pathname);
@@ -27,10 +31,10 @@ export default function MarketingShell({ children }: { children: ReactNode }) {
   return preview ? (
     <div style={{ colorScheme: "light", color: "#060e2a", background: "#fff" }}>
       {children}
-      {!pathname.startsWith("/template-canvas/") && <JourneyAnalytics compact />}
       {!pathname.startsWith("/template-canvas/") && (
-        <BizChat key="template-help" />
+        <JourneyAnalytics compact />
       )}
+      {!pathname.startsWith("/template-canvas/") && <TemplateHelpChat />}
     </div>
   ) : (
     <div
@@ -44,13 +48,12 @@ export default function MarketingShell({ children }: { children: ReactNode }) {
       <Suspense fallback={null}>
         <ReferralConsent />
       </Suspense>
-      <BizChat
-        key={
-          pathname.startsWith("/templates") || pathname === "/landing-pages"
-            ? "template-help"
-            : "main-help"
-        }
-      />
+      {/^\/templates(?:\/|$)/.test(pathname) ||
+      pathname === "/landing-pages" ? (
+        <TemplateHelpChat />
+      ) : (
+        <BizChat key="main-help" />
+      )}
     </div>
   );
 }

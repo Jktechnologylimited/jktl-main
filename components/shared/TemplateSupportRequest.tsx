@@ -5,10 +5,12 @@ export function TemplateSupportRequest({
   pathname,
   question,
   messages,
+  endpoint = "/api/contact",
 }: {
   pathname: string;
   question: string;
   messages: { from: "bot" | "user"; text: string }[];
+  endpoint?: string;
 }) {
   const [name, setName] = useState(""),
     [email, setEmail] = useState(""),
@@ -23,8 +25,10 @@ export function TemplateSupportRequest({
     setSending(true);
     setStatus("");
     try {
-      const response = await fetch("/api/contact", {
+      const response = await fetch(endpoint, {
         method: "POST",
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           type: "template-support",
